@@ -5,9 +5,7 @@ import java.io.PrintWriter;
 public class ReportsMenu {
 
     public static void totalEquipmentRented(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the customer ID: ");
-        out.flush();
-        String customerID = in.readLine();
+        int customerID = InputValidator.notNullIntInput("Enter the customer ID: ");
 
         String sql = "SELECT COUNT(FacilityAsset.SerialNumber) AS TotalEquipment "
                 + "FROM Rentals JOIN FacilityAsset "
@@ -25,8 +23,8 @@ public class ReportsMenu {
                 + "ON Robot.SerialNumber = FacilityAsset.SerialNumber "
                 + "JOIN Rentals "
                 + "ON FacilityAsset.RentalID = Rentals.RentalID "
-                + "GROUP BY Robot.Name "
-                + "ORDER BY TotalCheckouts DESC LIMIT 1";
+                + "GROUP BY Robot.RobotID, Robot.Name "
+                + "ORDER BY TotalCheckouts DESC";
 
         SQLManager.sqlQuery(sql);
     }
@@ -60,7 +58,7 @@ public class ReportsMenu {
                 + "JOIN Customer "
                 + "ON Rentals.CustomerID = Customer.UserID "
                 + "GROUP BY DriverlessCars.CarID, DriverlessCars.LicensePlate "
-                + "ORDER BY TotalDistance DESC, TotalDeliveries DESC LIMIT 1";
+                + "ORDER BY TotalDeliveries DESC";
 
         SQLManager.sqlQuery(sql);
     }
@@ -81,13 +79,8 @@ public class ReportsMenu {
     }
 
     public static void robotsByManufacturer(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the manufacturer: ");
-        out.flush();
-        String manufacturer = in.readLine();
-
-        out.print("Enter the year: ");
-        out.flush();
-        int year = Integer.parseInt(in.readLine());
+        String manufacturer = InputValidator.stringInput("Enter the manufacturer: ");
+        int year = InputValidator.notNullIntInput("Enter the year: ");
 
         String sql = "SELECT Robot.Name, FacilityAsset.Model, "
                 + "FacilityAsset.Manufacturer, FacilityAsset.year "
@@ -113,9 +106,7 @@ public class ReportsMenu {
             out.println("0. Back to Main Menu");
 
             try {
-                out.print("\nEnter: ");
-                out.flush();
-                int userInput = Integer.parseInt(in.readLine());
+                int userInput = Integer.parseInt(InputValidator.stringInput("\nEnter: "));
 
                 switch (userInput) {
                     case 1: {

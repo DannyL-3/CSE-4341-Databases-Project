@@ -14,9 +14,7 @@ public class Menu {
             out.println("4. Reports");
             out.println("0. Exit");
             try {
-                out.print("\nEnter: ");
-                out.flush();
-                int userInput = Integer.parseInt(in.readLine());
+                int userInput = Integer.parseInt(InputValidator.stringInput("\nEnter: "));
 
                 switch (userInput) {
                     case 1: {

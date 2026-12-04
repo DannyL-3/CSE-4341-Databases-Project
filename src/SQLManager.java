@@ -126,6 +126,38 @@ public class SQLManager {
         }
     }
 
+    public static void transactionUpdate(PreparedStatement... statements) {
+        try {
+            conn.setAutoCommit(false);
+            for (PreparedStatement statement : statements) {
+
+                int rowsUpdated = statement.executeUpdate();
+
+                if (rowsUpdated == 0) {
+                    conn.rollback();
+                    System.out.println("Transaction rolled back.");
+                    conn.setAutoCommit(true);
+                    return;
+                }
+            }
+
+            conn.commit();
+            conn.setAutoCommit(true);
+            System.out.println("Transaction completed.");
+
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+                conn.setAutoCommit(true);
+            } catch (SQLException e1) {
+                e1.printStackTrace();
+            }
+
+            System.out.println("Transaction rolled back. Error occurred.");
+            System.out.println(e.getMessage());
+        }
+    }
+
     public static void closeDB() {
         try {
             if (conn != null) {

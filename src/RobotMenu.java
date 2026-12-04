@@ -4,30 +4,14 @@ import java.io.IOException;
 
 public class RobotMenu {
     public static void addRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the robot ID: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
-        out.print("Enter the serial number: ");
-        out.flush();
-        String serialNumber = in.readLine();
-        out.print("Enter the name: ");
-        out.flush();
-        String name = in.readLine();
-        out.print("Enter the status: ");
-        out.flush();
-        String status = in.readLine();
-        out.print("Enter the battery autonomy: ");
-        out.flush();
-        double batteryAutonomy = Double.parseDouble(in.readLine());
-        out.print("Enter the sensor suite: ");
-        out.flush();
-        String sensorSuite = in.readLine();
-        out.print("Enter the primary function: ");
-        out.flush();
-        String primaryFunction = in.readLine();
-        out.print("Enter the update status: ");
-        out.flush();
-        String updateStatus = in.readLine();
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
+        int serialNumber = InputValidator.notNullIntInput("Enter the serial number: ");
+        String name = InputValidator.stringInput("Enter the name: ");
+        String status = InputValidator.stringInput("Enter the status: ");
+        Double batteryAutonomy = InputValidator.doubleInput("Enter the battery autonomy: ");
+        String sensorSuite = InputValidator.stringInput("Enter the sensor suite: ");
+        String primaryFunction = InputValidator.stringInput("Enter the primary function: ");
+        String updateStatus = InputValidator.stringInput("Enter the update status: ");
 
         String sql = "INSERT INTO Robot "
                 + "(RobotID, SerialNumber, Name, Status, BatteryAutononomy, "
@@ -39,9 +23,7 @@ public class RobotMenu {
     }
 
     public static void editRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the robot ID of the robot you wish to edit: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID of the robot you wish to edit: ");
 
         out.println("What do you want to edit?");
         out.println("1. Name");
@@ -52,69 +34,54 @@ public class RobotMenu {
         out.println("6. Primary Function");
         out.println("7. Update Status");
         out.println("0. Cancel");
-        out.print("\nEnter: ");
-        out.flush();
-        int userInput = Integer.parseInt(in.readLine());
+
+        int userInput = InputValidator.notNullIntInput("\nEnter: ");
 
         switch (userInput) {
             case 1: {
-                out.print("Enter the new name: ");
-                out.flush();
-                String name = in.readLine();
+                String name = InputValidator.stringInput("Enter the new name: ");
 
                 String sql = "UPDATE Robot SET Name = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, name, robotID);
                 break;
             }
             case 2: {
-                out.print("Enter the new serial number: ");
-                out.flush();
-                String serialNumber = in.readLine();
+                int serialNumber = InputValidator.notNullIntInput("Enter the new serial number: ");
 
                 String sql = "UPDATE Robot SET SerialNumber = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, serialNumber, robotID);
                 break;
             }
             case 3: {
-                out.print("Enter the new status: ");
-                out.flush();
-                String status = in.readLine();
+                String status = InputValidator.stringInput("Enter the new status: ");
 
                 String sql = "UPDATE Robot SET Status = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, status, robotID);
                 break;
             }
             case 4: {
-                out.print("Enter the new battery autonomy: ");
-                out.flush();
-                double batteryAutonomy = Double.parseDouble(in.readLine());
+                Double batteryAutonomy = InputValidator.doubleInput("Enter the new battery autonomy: ");
 
                 String sql = "UPDATE Robot SET BatteryAutononomy = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, batteryAutonomy, robotID);
                 break;
             }
             case 5: {
-                out.print("Enter the new sensor suite: ");
-                out.flush();
-                String sensorSuite = in.readLine();
+                String sensorSuite = InputValidator.stringInput("Enter the new sensor suite: ");
 
                 String sql = "UPDATE Robot SET SensorSuite = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, sensorSuite, robotID);
                 break;
             }
             case 6: {
-                out.print("Enter the new primary function: ");
-                out.flush();
-                String primaryFunction = in.readLine();
+                String primaryFunction = InputValidator.stringInput("Enter the new primary function: ");
 
                 String sql = "UPDATE Robot SET PrimaryFunction = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, primaryFunction, robotID);
                 break;
             }
             case 7: {
-                out.print("Enter the new update status: ");
-                out.flush();
-                String updateStatus = in.readLine();
+                String updateStatus = InputValidator.stringInput("Enter the new update status: ");
 
                 String sql = "UPDATE Robot SET UpdateStatus = ? WHERE RobotID = ?";
                 SQLManager.ps_Update(sql, updateStatus, robotID);
@@ -130,18 +97,14 @@ public class RobotMenu {
     }
 
     public static void deleteRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the robot ID of the robot you wish to delete: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID of the robot you wish to delete: ");
 
         String sql = "DELETE FROM Robot WHERE RobotID = ?";
         SQLManager.ps_Update(sql, robotID);
     }
 
     public static void searchRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the robot ID of the robot you wish to find: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID of the robot you wish to find: ");
 
         String sql = "SELECT * FROM Robot WHERE RobotID = ?";
         SQLManager.ps_Search(sql, robotID);
@@ -157,10 +120,11 @@ public class RobotMenu {
             out.println("3. Delete Robot");
             out.println("4. Search Robot");
             out.println("0. Back to Main Menu");
+
             try {
-                out.print("\nEnter: ");
-                out.flush();
-                int userInput = Integer.parseInt(in.readLine());
+                int userInput = Integer.parseInt(
+                        InputValidator.stringInput("\nEnter: "));
+
                 switch (userInput) {
                     case 1: {
                         addRobot(in, out);
@@ -191,5 +155,4 @@ public class RobotMenu {
             }
         }
     }
-
 }

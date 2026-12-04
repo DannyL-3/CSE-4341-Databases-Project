@@ -2,98 +2,149 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class RentalMenu {
 
     public static void rentRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the rental ID: ");
-        out.flush();
-        int rentalID = Integer.parseInt(in.readLine());
+        int rentalID = InputValidator.notNullIntInput("Enter the rental ID: ");
+        int customerID = InputValidator.notNullIntInput("Enter the customer ID: ");
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
+        LocalDate dueDate = InputValidator.dateInput("Enter the due date (YYYY-MM-DD): ");
+        double rentalFees = InputValidator.doubleInput("Enter the rental fees: ");
 
-        out.print("Enter the customer ID: ");
-        out.flush();
-        String customerID = in.readLine();
+        String insertRental = "INSERT INTO Rentals "
+                + "(RentalID, Checkouts, DueDates, RentalFees, CustomerID) "
+                + "SELECT ?, ?, ?, ?, ? "
+                + "WHERE EXISTS "
+                + "(SELECT 1 FROM Customer WHERE UserID = ?)";
 
-        out.print("Enter the robot ID: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
+        String updateAsset = "UPDATE FacilityAsset SET RentalID = ? "
+                + "WHERE SerialNumber = "
+                + "(SELECT SerialNumber FROM Robot WHERE RobotID = ?)";
 
-        out.print("Enter the checkout date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate checkoutDate = LocalDate.parse(in.readLine());
+        String updateRobot = "UPDATE Robot SET Status = ? "
+                + "WHERE RobotID = ? AND Status = 'Available'";
 
-        out.print("Enter the due date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate dueDate = LocalDate.parse(in.readLine());
+        try (PreparedStatement rentalStatement = SQLManager.conn.prepareStatement(insertRental);
+                PreparedStatement assetStatement = SQLManager.conn.prepareStatement(updateAsset);
+                PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
 
-        out.print("Enter the rental fees: ");
-        out.flush();
-        double rentalFees = Double.parseDouble(in.readLine());
+            rentalStatement.setInt(1, rentalID);
+            rentalStatement.setInt(2, 1);
+            rentalStatement.setString(3, dueDate.format(DateTimeFormatter.BASIC_ISO_DATE));
+            rentalStatement.setDouble(4, rentalFees);
+            rentalStatement.setInt(5, customerID);
+            rentalStatement.setInt(6, customerID);
 
-        out.println("\nRental request received.");
-        out.println("Rental ID: " + rentalID);
-        out.println("Customer ID: " + customerID);
-        out.println("Robot ID: " + robotID);
-        out.println("Checkout Date: " + checkoutDate);
-        out.println("Due Date: " + dueDate);
-        out.println("Rental Fees: " + rentalFees);
+            assetStatement.setInt(1, rentalID);
+            assetStatement.setInt(2, robotID);
+
+            robotStatement.setString(1, "Rented");
+            robotStatement.setInt(2, robotID);
+
+            SQLManager.transactionUpdate(rentalStatement, assetStatement, robotStatement);
+
+        } catch (SQLException e) {
+            System.out.println("Error preparing statements: " + e.getMessage());
+        }
     }
 
     public static void returnRobot(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the rental ID: ");
-        out.flush();
-        int rentalID = Integer.parseInt(in.readLine());
+        int rentalID = InputValidator.notNullIntInput("Enter the rental ID: ");
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
 
-        out.print("Enter the robot ID: ");
-        out.flush();
-        int robotID = Integer.parseInt(in.readLine());
+        String updateRobot = "UPDATE Robot SET Status = ? "
+                + "WHERE RobotID = ? AND Status = 'Rented' "
+                + "AND SerialNumber IN "
+                + "(SELECT SerialNumber FROM FacilityAsset "
+                + "WHERE RentalID = ?)";
 
-        out.print("Enter the return date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate returnDate = LocalDate.parse(in.readLine());
+        try (PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
 
-        out.println("\nReturn request received.");
-        out.println("Rental ID: " + rentalID);
-        out.println("Robot ID: " + robotID);
-        out.println("Return Date: " + returnDate);
+            robotStatement.setString(1, "Available");
+            robotStatement.setInt(2, robotID);
+            robotStatement.setInt(3, rentalID);
+
+            SQLManager.transactionUpdate(robotStatement);
+
+        } catch (SQLException e) {
+            System.out.println("Error preparing statements: " + e.getMessage());
+        }
     }
 
     public static void scheduleDelivery(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the rental ID: ");
-        out.flush();
-        int rentalID = Integer.parseInt(in.readLine());
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
+        int carID = InputValidator.notNullIntInput("Enter the driverless car ID: ");
 
-        out.print("Enter the driverless car ID: ");
-        out.flush();
-        int carID = Integer.parseInt(in.readLine());
+        String insertDelivery = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
+                + "SELECT ?, ? "
+                + "WHERE EXISTS "
+                + "(SELECT 1 FROM Robot WHERE RobotID = ?) "
+                + "AND EXISTS "
+                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?)";
 
-        out.print("Enter the delivery date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate deliveryDate = LocalDate.parse(in.readLine());
+        String updateRobot = "UPDATE Robot SET Status = 'Delivering' "
+                + "WHERE RobotID = ? AND Status = 'Rented'";
 
-        out.println("\nDelivery request received.");
-        out.println("Rental ID: " + rentalID);
-        out.println("Driverless Car ID: " + carID);
-        out.println("Delivery Date: " + deliveryDate);
+        try (PreparedStatement deliveryStatement = SQLManager.conn.prepareStatement(insertDelivery);
+                PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
+
+            deliveryStatement.setInt(1, robotID);
+            deliveryStatement.setInt(2, carID);
+            deliveryStatement.setInt(3, robotID);
+            deliveryStatement.setInt(4, carID);
+
+            robotStatement.setInt(1, robotID);
+
+            SQLManager.transactionUpdate(deliveryStatement, robotStatement);
+
+        } catch (SQLException e) {
+            out.println("Error preparing statements: " + e.getMessage());
+        }
     }
 
     public static void schedulePickup(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the rental ID: ");
-        out.flush();
-        int rentalID = Integer.parseInt(in.readLine());
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
+        int carID = InputValidator.notNullIntInput("Enter the driverless car ID: ");
 
-        out.print("Enter the driverless car ID: ");
-        out.flush();
-        int carID = Integer.parseInt(in.readLine());
+        String insertPickup = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
+                + "SELECT ?, ? "
+                + "WHERE EXISTS "
+                + "(SELECT 1 FROM Robot WHERE RobotID = ?) "
+                + "AND EXISTS "
+                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?)";
 
-        out.print("Enter the pickup date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate pickupDate = LocalDate.parse(in.readLine());
+        String updateRobot = "UPDATE Robot SET Status = 'Awaiting Pickup' "
+                + "WHERE RobotID = ? AND Status = 'Rented'";
 
-        out.println("\nPickup request received.");
-        out.println("Rental ID: " + rentalID);
-        out.println("Driverless Car ID: " + carID);
-        out.println("Pickup Date: " + pickupDate);
+        try (PreparedStatement pickupStatement = SQLManager.conn.prepareStatement(insertPickup);
+                PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
+
+            pickupStatement.setInt(1, robotID);
+            pickupStatement.setInt(2, carID);
+            pickupStatement.setInt(3, robotID);
+            pickupStatement.setInt(4, carID);
+            robotStatement.setInt(1, robotID);
+            SQLManager.transactionUpdate(pickupStatement, robotStatement);
+
+        } catch (SQLException e) {
+            out.println("Error preparing statements: " + e.getMessage());
+        }
+    }
+
+    public static void finishTransportation(BufferedReader in, PrintWriter out)
+            throws IOException {
+
+        int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
+
+        String sql = "UPDATE Robot SET Status = 'Rented' "
+                + "WHERE RobotID = ? "
+                + "AND Status IN ('Delivering', 'Awaiting Pickup')";
+
+        SQLManager.ps_Update(sql, robotID);
     }
 
     public static void rentalMenu(BufferedReader in, PrintWriter out) throws IOException {
@@ -105,12 +156,11 @@ public class RentalMenu {
             out.println("2. Return Robot");
             out.println("3. Schedule Delivery");
             out.println("4. Schedule Pickup");
+            out.println("5. Finish Delivery/Pickup");
             out.println("0. Back to Main Menu");
 
             try {
-                out.print("\nEnter: ");
-                out.flush();
-                int userInput = Integer.parseInt(in.readLine());
+                int userInput = Integer.parseInt(InputValidator.stringInput("\nEnter: "));
 
                 switch (userInput) {
                     case 1: {
@@ -129,6 +179,10 @@ public class RentalMenu {
                         schedulePickup(in, out);
                         break;
                     }
+                    case 5: {
+                        finishTransportation(in, out);
+                        break;
+                    }
                     case 0: {
                         rentalMenuRunning = false;
                         break;
@@ -139,8 +193,6 @@ public class RentalMenu {
                 }
             } catch (NumberFormatException e) {
                 out.println("Invalid input.");
-            } catch (java.time.format.DateTimeParseException e) {
-                out.println("Invalid date. Please use YYYY-MM-DD.");
             }
         }
     }

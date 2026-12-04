@@ -5,49 +5,17 @@ import java.io.IOException;
 
 public class CustomerMenu {
     public static void addCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the user ID: ");
-        out.flush();
-        String userID = in.readLine();
-
-        out.print("Enter the first name: ");
-        out.flush();
-        String fName = in.readLine();
-
-        out.print("Enter the last name: ");
-        out.flush();
-        String lName = in.readLine();
-
-        out.print("Enter the address: ");
-        out.flush();
-        String Address = in.readLine();
-
-        out.print("Enter the phone number: ");
-        out.flush();
-        String phoneNumber = in.readLine();
-
-        out.print("Enter the email: ");
-        out.flush();
-        String email = in.readLine();
-
-        out.print("Enter the start date (YYYY-MM-DD): ");
-        out.flush();
-        LocalDate startDate = LocalDate.parse(in.readLine());
-
-        out.print("Enter the facility distance: ");
-        out.flush();
-        double facilityDistance = Double.parseDouble(in.readLine());
-
-        out.print("Enter the status: ");
-        out.flush();
-        String status = in.readLine();
-
-        out.print("Enter the facility address: ");
-        out.flush();
-        String facilityAddress = in.readLine();
-
-        out.print("Enter the readiness ID: ");
-        out.flush();
-        int readinessID = Integer.parseInt(in.readLine());
+        int userID = InputValidator.notNullIntInput("Enter the user ID: ");
+        String fName = InputValidator.stringInput("Enter the first name: ");
+        String lName = InputValidator.stringInput("Enter the last name: ");
+        String Address = InputValidator.stringInput("Enter the address: ");
+        String phoneNumber = InputValidator.stringInput("Enter the phone number: ");
+        String email = InputValidator.stringInput("Enter the email: ");
+        LocalDate startDate = InputValidator.dateInput("Enter the start date (YYYY-MM-DD): ");
+        Double facilityDistance = InputValidator.doubleInput("Enter the facility distance: ");
+        String status = InputValidator.stringInput("Enter the status: ");
+        String facilityAddress = InputValidator.stringInput("Enter the facility address: ");
+        int readinessID = InputValidator.notNullIntInput("Enter the readiness ID: ");
 
         String sql = "INSERT INTO Customer "
                 + "(UserID, FirstName, LastName, Address, Phone, "
@@ -56,14 +24,13 @@ public class CustomerMenu {
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         SQLManager.ps_Update(sql, userID, fName, lName,
-                Address, phoneNumber, email, startDate.toString(),
+                Address, phoneNumber, email,
+                startDate == null ? null : startDate.toString(),
                 facilityDistance, status, facilityAddress, readinessID);
     }
 
     public static void editCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the user ID of the customer you wish to edit: ");
-        out.flush();
-        String userID = in.readLine();
+        int userID = InputValidator.notNullIntInput("Enter the user ID of the customer you wish to edit: ");
 
         out.println("What do you want to edit?");
         out.println("1. First Name");
@@ -78,96 +45,79 @@ public class CustomerMenu {
         out.println("10. Readiness ID");
         out.println("0. Cancel");
 
-        out.print("\nEnter: ");
-        out.flush();
-        int userInput = Integer.parseInt(in.readLine());
+        int userInput = InputValidator.notNullIntInput("\nEnter: ");
 
         switch (userInput) {
             case 1: {
-                out.print("Enter the new first name: ");
-                out.flush();
-                String fName = in.readLine();
+                String fName = InputValidator.stringInput(
+                        "Enter the new first name: ");
 
                 String sql = "UPDATE Customer SET FirstName = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, fName, userID);
                 break;
             }
             case 2: {
-                out.print("Enter the new last name: ");
-                out.flush();
-                String lName = in.readLine();
+                String lName = InputValidator.stringInput(
+                        "Enter the new last name: ");
 
                 String sql = "UPDATE Customer SET LastName = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, lName, userID);
                 break;
             }
             case 3: {
-                out.print("Enter the new address: ");
-                out.flush();
-                String Address = in.readLine();
+                String Address = InputValidator.stringInput("Enter the new address: ");
 
                 String sql = "UPDATE Customer SET Address = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, Address, userID);
                 break;
             }
             case 4: {
-                out.print("Enter the new phone number: ");
-                out.flush();
-                String phoneNumber = in.readLine();
+                String phoneNumber = InputValidator.stringInput("Enter the new phone number: ");
 
                 String sql = "UPDATE Customer SET Phone = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, phoneNumber, userID);
                 break;
             }
             case 5: {
-                out.print("Enter the new email: ");
-                out.flush();
-                String email = in.readLine();
+                String email = InputValidator.stringInput("Enter the new email: ");
 
                 String sql = "UPDATE Customer SET Email = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, email, userID);
                 break;
             }
             case 6: {
-                out.print("Enter the new start date (YYYY-MM-DD): ");
-                out.flush();
-                LocalDate startDate = LocalDate.parse(in.readLine());
+                LocalDate startDate = InputValidator.dateInput("Enter the new start date (YYYY-MM-DD): ");
 
                 String sql = "UPDATE Customer SET StartDate = ? WHERE UserID = ?";
-                SQLManager.ps_Update(sql, startDate.toString(), userID);
+                SQLManager.ps_Update(sql,
+                        startDate == null ? null : startDate.toString(), userID);
                 break;
             }
             case 7: {
-                out.print("Enter the new facility distance: ");
-                out.flush();
-                double facilityDistance = Double.parseDouble(in.readLine());
+                Double facilityDistance = InputValidator.doubleInput("Enter the new facility distance: ");
 
                 String sql = "UPDATE Customer SET FacilityDistance = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, facilityDistance, userID);
                 break;
             }
             case 8: {
-                out.print("Enter the new status: ");
-                out.flush();
-                String status = in.readLine();
+                String status = InputValidator.stringInput("Enter the new status: ");
 
                 String sql = "UPDATE Customer SET Status = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, status, userID);
                 break;
             }
             case 9: {
-                out.print("Enter the new facility address: ");
-                out.flush();
-                String facilityAddress = in.readLine();
+                String facilityAddress = InputValidator.stringInput(
+                        "Enter the new facility address: ");
 
                 String sql = "UPDATE Customer SET FacilityAddress = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, facilityAddress, userID);
                 break;
             }
             case 10: {
-                out.print("Enter the new readiness ID: ");
-                out.flush();
-                int readinessID = Integer.parseInt(in.readLine());
+                int readinessID = InputValidator.notNullIntInput(
+                        "Enter the new readiness ID: ");
 
                 String sql = "UPDATE Customer SET ReadinessID = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, readinessID, userID);
@@ -183,18 +133,16 @@ public class CustomerMenu {
     }
 
     public static void deleteCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the user ID of the customer you wish to delete: ");
-        out.flush();
-        String userID = in.readLine();
+        int userID = InputValidator.notNullIntInput(
+                "Enter the user ID of the customer you wish to delete: ");
 
         String sql = "DELETE FROM Customer WHERE UserID = ?";
         SQLManager.ps_Update(sql, userID);
     }
 
     public static void searchCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        out.print("Enter the user ID of the customer you wish to find: ");
-        out.flush();
-        String userID = in.readLine();
+        int userID = InputValidator.notNullIntInput(
+                "Enter the user ID of the customer you wish to find: ");
 
         String sql = "SELECT * FROM Customer WHERE UserID = ?";
         SQLManager.ps_Search(sql, userID);
@@ -212,9 +160,8 @@ public class CustomerMenu {
             out.println("0. Back to Main Menu");
 
             try {
-                out.print("\nEnter: ");
-                out.flush();
-                int userInput = Integer.parseInt(in.readLine());
+                int userInput = Integer.parseInt(
+                        InputValidator.stringInput("\nEnter: "));
 
                 switch (userInput) {
                     case 1: {
@@ -243,8 +190,6 @@ public class CustomerMenu {
                 }
             } catch (NumberFormatException e) {
                 out.println("Invalid input.");
-            } catch (java.time.format.DateTimeParseException e) {
-                out.println("Invalid date. Please use YYYY-MM-DD.");
             }
         }
     }
