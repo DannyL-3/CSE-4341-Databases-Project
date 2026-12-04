@@ -87,7 +87,7 @@ public class ReportsMenu {
                 + "FROM Robot JOIN FacilityAsset "
                 + "ON Robot.SerialNumber = FacilityAsset.SerialNumber "
                 + "WHERE FacilityAsset.Manufacturer = ? "
-                + "AND FacilityAsset.year < ?";
+                + "AND FacilityAsset.year = ?";
 
         SQLManager.ps_Search(sql, manufacturer, year);
     }

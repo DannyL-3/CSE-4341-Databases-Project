@@ -78,71 +78,37 @@ public class RentalMenu {
     public static void scheduleDelivery(BufferedReader in, PrintWriter out) throws IOException {
         int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
         int carID = InputValidator.notNullIntInput("Enter the driverless car ID: ");
-
-        String insertDelivery = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
+        String sql = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
                 + "SELECT ?, ? "
                 + "WHERE EXISTS "
                 + "(SELECT 1 FROM Robot WHERE RobotID = ?) "
                 + "AND EXISTS "
-                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?)";
+                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?) "
+                + "AND NOT EXISTS "
+                + "(SELECT 1 FROM DeliverRetrieve WHERE CarID = ?)";
 
-        String updateRobot = "UPDATE Robot SET Status = 'Delivering' "
-                + "WHERE RobotID = ? AND Status = 'Rented'";
-
-        try (PreparedStatement deliveryStatement = SQLManager.conn.prepareStatement(insertDelivery);
-                PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
-
-            deliveryStatement.setInt(1, robotID);
-            deliveryStatement.setInt(2, carID);
-            deliveryStatement.setInt(3, robotID);
-            deliveryStatement.setInt(4, carID);
-
-            robotStatement.setInt(1, robotID);
-
-            SQLManager.transactionUpdate(deliveryStatement, robotStatement);
-
-        } catch (SQLException e) {
-            out.println("Error preparing statements: " + e.getMessage());
-        }
+        SQLManager.ps_Update(sql, robotID, carID, robotID, carID, carID);
     }
 
     public static void schedulePickup(BufferedReader in, PrintWriter out) throws IOException {
         int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
         int carID = InputValidator.notNullIntInput("Enter the driverless car ID: ");
-
-        String insertPickup = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
+        String sql = "INSERT INTO DeliverRetrieve (RobotID, CarID) "
                 + "SELECT ?, ? "
                 + "WHERE EXISTS "
                 + "(SELECT 1 FROM Robot WHERE RobotID = ?) "
                 + "AND EXISTS "
-                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?)";
+                + "(SELECT 1 FROM DriverlessCars WHERE CarID = ?) "
+                + "AND NOT EXISTS "
+                + "(SELECT 1 FROM DeliverRetrieve WHERE CarID = ?)";
 
-        String updateRobot = "UPDATE Robot SET Status = 'Awaiting Pickup' "
-                + "WHERE RobotID = ? AND Status = 'Rented'";
-
-        try (PreparedStatement pickupStatement = SQLManager.conn.prepareStatement(insertPickup);
-                PreparedStatement robotStatement = SQLManager.conn.prepareStatement(updateRobot)) {
-
-            pickupStatement.setInt(1, robotID);
-            pickupStatement.setInt(2, carID);
-            pickupStatement.setInt(3, robotID);
-            pickupStatement.setInt(4, carID);
-            robotStatement.setInt(1, robotID);
-            SQLManager.transactionUpdate(pickupStatement, robotStatement);
-
-        } catch (SQLException e) {
-            out.println("Error preparing statements: " + e.getMessage());
-        }
+        SQLManager.ps_Update(sql, robotID, carID, robotID, carID, carID);
     }
 
-    public static void finishTransportation(BufferedReader in, PrintWriter out)
-            throws IOException {
-
+    public static void finishTransportation(BufferedReader in, PrintWriter out) throws IOException {
         int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
 
-        String sql = "UPDATE Robot SET Status = 'Rented' "
-                + "WHERE RobotID = ? "
-                + "AND Status IN ('Delivering', 'Awaiting Pickup')";
+        String sql = "DELETE FROM DeliverRetrieve WHERE RobotID = ?";
 
         SQLManager.ps_Update(sql, robotID);
     }
