@@ -74,16 +74,24 @@ public class InputValidator {
         }
     }
 
-    public static LocalDate dateInput(String prompt) throws IOException {
+    public static String dateInput(String prompt) throws IOException {
         while (true) {
             out.print(prompt);
             out.flush();
             String userInput = in.readLine().trim();
-            try {
-                return LocalDate.parse(userInput);
-            } catch (DateTimeParseException e) {
-                out.println("Invalid date. Please use YYYY-MM-DD.");
+            String formattedDate = null;
+            if (userInput.length() == 8) {
+                formattedDate = userInput.substring(0, 4) + "-" + userInput.substring(4, 6) + "-"
+                        + userInput.substring(6, 8);
+
+                try {
+                    LocalDate date = LocalDate.parse(formattedDate);
+                    return userInput;
+                } catch (DateTimeParseException e) {
+
+                }
             }
+            out.println("Invalid input. Please enter a valid date in the format YYYYMMDD.");
         }
     }
 }

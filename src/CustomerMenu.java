@@ -1,6 +1,6 @@
 import java.io.BufferedReader;
 import java.io.PrintWriter;
-import java.time.LocalDate;
+
 import java.io.IOException;
 
 public class CustomerMenu {
@@ -11,7 +11,7 @@ public class CustomerMenu {
         String Address = InputValidator.stringInput("Enter the address: ");
         String phoneNumber = InputValidator.stringInput("Enter the phone number: ");
         String email = InputValidator.stringInput("Enter the email: ");
-        LocalDate startDate = InputValidator.dateInput("Enter the start date (YYYY-MM-DD): ");
+        String startDate = InputValidator.dateInput("Enter the start date (YYYYMMDD): ");
         Double facilityDistance = InputValidator.doubleInput("Enter the facility distance: ");
         String status = InputValidator.stringInput("Enter the status: ");
         String facilityAddress = InputValidator.stringInput("Enter the facility address: ");
@@ -49,16 +49,14 @@ public class CustomerMenu {
 
         switch (userInput) {
             case 1: {
-                String fName = InputValidator.stringInput(
-                        "Enter the new first name: ");
+                String fName = InputValidator.stringInput("Enter the new first name: ");
 
                 String sql = "UPDATE Customer SET FirstName = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, fName, userID);
                 break;
             }
             case 2: {
-                String lName = InputValidator.stringInput(
-                        "Enter the new last name: ");
+                String lName = InputValidator.stringInput("Enter the new last name: ");
 
                 String sql = "UPDATE Customer SET LastName = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, lName, userID);
@@ -86,7 +84,7 @@ public class CustomerMenu {
                 break;
             }
             case 6: {
-                LocalDate startDate = InputValidator.dateInput("Enter the new start date (YYYY-MM-DD): ");
+                String startDate = InputValidator.dateInput("Enter the new start date (YYYYMMDD): ");
 
                 String sql = "UPDATE Customer SET StartDate = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql,
@@ -108,16 +106,14 @@ public class CustomerMenu {
                 break;
             }
             case 9: {
-                String facilityAddress = InputValidator.stringInput(
-                        "Enter the new facility address: ");
+                String facilityAddress = InputValidator.stringInput("Enter the new facility address: ");
 
                 String sql = "UPDATE Customer SET FacilityAddress = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, facilityAddress, userID);
                 break;
             }
             case 10: {
-                int readinessID = InputValidator.notNullIntInput(
-                        "Enter the new readiness ID: ");
+                int readinessID = InputValidator.notNullIntInput("Enter the new readiness ID: ");
 
                 String sql = "UPDATE Customer SET ReadinessID = ? WHERE UserID = ?";
                 SQLManager.ps_Update(sql, readinessID, userID);
@@ -133,16 +129,14 @@ public class CustomerMenu {
     }
 
     public static void deleteCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        int userID = InputValidator.notNullIntInput(
-                "Enter the user ID of the customer you wish to delete: ");
+        int userID = InputValidator.notNullIntInput("Enter the user ID of the customer you wish to delete: ");
 
         String sql = "DELETE FROM Customer WHERE UserID = ?";
         SQLManager.ps_Update(sql, userID);
     }
 
     public static void searchCustomer(BufferedReader in, PrintWriter out) throws IOException {
-        int userID = InputValidator.notNullIntInput(
-                "Enter the user ID of the customer you wish to find: ");
+        int userID = InputValidator.notNullIntInput("Enter the user ID of the customer you wish to find: ");
 
         String sql = "SELECT * FROM Customer WHERE UserID = ?";
         SQLManager.ps_Search(sql, userID);

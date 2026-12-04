@@ -12,7 +12,7 @@ public class RentalMenu {
         int rentalID = InputValidator.notNullIntInput("Enter the rental ID: ");
         int customerID = InputValidator.notNullIntInput("Enter the customer ID: ");
         int robotID = InputValidator.notNullIntInput("Enter the robot ID: ");
-        LocalDate dueDate = InputValidator.dateInput("Enter the due date (YYYY-MM-DD): ");
+        String dueDate = InputValidator.dateInput("Enter the due date (YYYYMMDD): ");
         double rentalFees = InputValidator.doubleInput("Enter the rental fees: ");
 
         String insertRental = "INSERT INTO Rentals "
@@ -34,7 +34,7 @@ public class RentalMenu {
 
             rentalStatement.setInt(1, rentalID);
             rentalStatement.setInt(2, 1);
-            rentalStatement.setString(3, dueDate.format(DateTimeFormatter.BASIC_ISO_DATE));
+            rentalStatement.setString(3, dueDate);
             rentalStatement.setDouble(4, rentalFees);
             rentalStatement.setInt(5, customerID);
             rentalStatement.setInt(6, customerID);
